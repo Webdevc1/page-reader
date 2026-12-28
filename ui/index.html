@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:">
+<title>Page Reader</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+  <button class="icon" id="home" title="Reading list" aria-label="Reading list"><svg viewBox="0 0 20 20"><path d="M3 5h14M3 10h14M3 15h9"/></svg></button>
+  <button class="icon" id="back" title="Back (Alt+Left)" aria-label="Back" disabled><svg viewBox="0 0 20 20"><path d="M12 4l-6 6 6 6"/></svg></button>
+  <button class="icon" id="fwd" title="Forward (Alt+Right)" aria-label="Forward" disabled><svg viewBox="0 0 20 20"><path d="M8 4l6 6-6 6"/></svg></button>
+  <button class="icon" id="reload" title="Reload (F5)" aria-label="Reload"><svg viewBox="0 0 20 20"><path d="M16 10a6 6 0 1 1-2-4.5M16 3v4h-4"/></svg></button>
+  <form id="go"><input id="address" type="text" spellcheck="false" autocomplete="off" aria-label="Web address or search" placeholder="Paste a link, or type something to search"></form>
+  <button id="askBtn" aria-expanded="false" aria-controls="ask" title="Talk to Claude about what you are reading (Ctrl+J)">Ask</button>
+  <button id="picsBtn" aria-expanded="false" aria-controls="pics" hidden title="Explain the charts and pictures on this page">Pictures</button>
+  <button id="pointsBtn" aria-expanded="false" aria-controls="points" disabled title="Pick out what matters on this page (Ctrl+K)">Key points</button>
+  <button id="voiceBtn" aria-expanded="false" aria-controls="panel">Voices</button>
+</header>
+<div id="busy" hidden></div>
+<div id="note" role="status" hidden><span></span><button id="noteOut" hidden>Open it in my browser</button><button id="noteX" class="plain">Close</button></div>
+
+<div id="work">
+<div id="reading">
+<main id="stage">
+  <section id="slot">
+    <div id="start">
+      <h1>What are we reading?</h1>
+      <form id="startForm"><input id="startInput" type="text" spellcheck="false" autocomplete="off" aria-label="Link to read" placeholder="Paste a link: article, PDF or YouTube video"><button class="main">Read it aloud</button><button type="button" id="pick">Open a file</button></form>
+      <p id="hotkeyLine">Or copy a link, or any text, in another app and press <kbd>Ctrl+Alt+R</kbd>.</p>
+      <p id="screenLine">To read a window on your screen, click on it and press <kbd>Ctrl+Alt+S</kbd>.</p>
+      <p id="chromeLine">Does the page need you to sign in? Open it in Chrome and press the Page Reader button there. <button type="button" class="plain" id="chromeSetup">Get the button</button></p>
+      <ol id="chromeSteps" hidden><li>In Chrome, click the address bar, press Ctrl+V and then Enter. I already copied the address for you.</li><li>Turn on <b>Developer mode</b> at the top right.</li><li>Drag the folder called <b>chrome</b>, from the window that just opened, onto that Chrome page.</li><li>Click the puzzle piece at the top right of Chrome and pin <b>Send to Page Reader</b>.</li></ol>
+      <div id="recentWrap" hidden><h2>Pick up where you stopped</h2><ul id="recent"></ul></div>
+    </div>
+  </section>
+  <aside id="pics" aria-label="Pictures" hidden>
+    <div id="picsHead"><h2>Pictures</h2><button id="picsAll">Explain all</button></div>
+    <ol id="picList"></ol>
+    <p id="picsFoot">Explained by a model on this laptop. It can misread numbers, so check them in the picture.</p>
+  </aside>
+  <aside id="panel" hidden>
+    <h2>Voice</h2>
+    <div id="cast" role="listbox" aria-label="Voices"></div>
+    <h2 id="mixHead">Mix a voice</h2>
+    <div class="mix">
+      <select id="va" aria-label="First voice"></select><select id="vb" aria-label="Second voice"></select>
+      <input id="mix" type="range" min="0" max="100" step="5" aria-label="Blend between the two voices">
+      <output id="mixOut"></output>
+      <label for="pitch">Pitch</label><input id="pitch" type="range" min="70" max="140" step="2"><output id="pitchOut"></output>
+      <label for="fx">Sound</label><select id="fx"></select>
+    </div>
+    <div class="row"><button id="hear">Hear it</button><button id="reset" hidden>Undo changes</button></div>
+    <form id="saveVoice" class="row"><input id="voiceName" type="text" maxlength="28" aria-label="Name for this voice" placeholder="Name this voice"><button>Save voice</button></form>
+    <h2>Reading</h2>
+    <label class="check"><input type="checkbox" id="auto"> Start reading when I open a page</label>
+    <label class="check"><input type="checkbox" id="points_auto"> Pick out the key points when I open an article</label>
+    <label class="field" for="explain_by">Simple explanations and online sources by <select id="explain_by"><option value="off">Claude, only when I press Explain simply</option><option value="claude">Claude, by itself for every table (sends each one)</option><option value="llama">Llama and Wikipedia, by itself (free)</option></select></label>
+    <label class="check"><input type="checkbox" id="whole"> Read the whole page, not only the article</label>
+    <label class="check"><input type="checkbox" id="images"> Read picture descriptions</label>
+    <label class="check"><input type="checkbox" id="code"> Read code samples</label>
+    <label class="check"><input type="checkbox" id="citations"> Read citation numbers like [12]</label>
+  </aside>
+</main>
+
+<section id="points" aria-label="Key points" hidden>
+  <div id="pointsBar">
+    <p id="pointsState" role="status"></p>
+    <button id="ptRead">Read these aloud</button>
+    <button id="ptTop" aria-pressed="false">Top 2 only</button>
+    <button id="ptFade" aria-pressed="true">Fade the rest</button>
+    <button id="ptCopy">Copy table</button>
+    <button id="ptSimple" title="Explain every row like to a five-year-old, and look it up online. Sends the table and the text around its quotes to Claude.">Explain simply</button>
+    <button id="ptCheck" title="Let Claude check this table against the page">Check it</button>
+    <button id="ptAgain">Do it again</button>
+    <button id="ptFull" aria-pressed="false">Full table</button>
+    <button id="ptClose" class="plain">Close</button>
+  </div>
+  <div id="pointsScroll">
+    <table>
+      <thead><tr><th scope="col"><span class="sr">Rank</span></th><th scope="col">Key point</th><th scope="col">How and why</th><th scope="col">Explained like you’re five</th><th scope="col" id="whereHead">Where the page says it</th><th scope="col">What the AI took from it</th><th scope="col">Where it looked online</th></tr></thead>
+      <tbody id="ptRows"></tbody>
+    </table>
+    <p id="pointsFoot"></p>
+  </div>
+</section>
+</div>
+  <aside id="ask" aria-label="Ask Claude" hidden>
+    <div id="askHead"><h2>Ask Claude</h2><select id="askModel" aria-label="Model"><option value="haiku">Haiku, quickest</option><option value="sonnet">Sonnet</option><option value="opus">Opus, deepest</option></select><button id="askNew" class="plain" title="Start a new chat about this page">New chat</button></div>
+    <div id="askLog" role="log" aria-live="polite"></div>
+    <div id="askAbout" hidden><span></span><button class="plain" aria-label="Don't ask about this text">Remove</button></div>
+    <form id="askForm"><textarea id="askText" rows="3" aria-label="Your question" placeholder="Ask about this page, or explain it back to me"></textarea><button class="main" id="askGo">Ask</button></form>
+    <p id="askFoot"></p>
+  </aside>
+</div>
+
+<footer id="deck">
+  <canvas id="strip" height="26" role="slider" tabindex="0" aria-label="Place in the page"></canvas>
+  <div id="controls">
+    <button class="icon" id="prev" title="Previous sentence (Ctrl+Left)" aria-label="Previous sentence" disabled><svg viewBox="0 0 20 20"><path d="M5 4v12M15 4l-7 6 7 6z"/></svg></button>
+    <button id="play" class="main" title="Play or pause (Ctrl+Space)" aria-label="Play" disabled><svg viewBox="0 0 20 20"><path id="playShape" d="M6 3.5v13l11-6.5z"/></svg></button>
+    <button class="icon" id="next" title="Next sentence (Ctrl+Right)" aria-label="Next sentence" disabled><svg viewBox="0 0 20 20"><path d="M15 4v12M5 4l7 6-7 6z"/></svg></button>
+    <p id="now"></p>
+    <span id="left"></span>
+    <label id="speedBox"><span class="sr">Speed</span><input id="speed" type="range" min="60" max="220" step="5"><output id="speedOut"></output></label>
+  </div>
+</footer>
+<script src="../page/speech.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

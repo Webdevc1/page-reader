@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "Send to Page Reader",
+  "version": "1.0",
+  "description": "Sends the page you are looking at to the Page Reader on this computer. Nothing goes anywhere else.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAyHCOW40jvMj5pKODaSCoop7iUf4/bCjpyW/IZWK9Uqjp28+X0/yGL0QjFGuysdmiUhox+ofJzZOftJg6FkPJRASiyMxGOqF1swpf5f2MaAaRe472EQ59A2LU+B+13z/CnRjN8U4XKlqbmX+PbUbDb9Q+Cu0q0CxuiqBgjXsIFlc90XvqbRYGfX6+J7pF5DUucltYWZHfxAzeNS1SB4CEvsGSK0YwjnBTXJ04jQLDBp1ZGDj8YjFgdp4ykF19XSqLRPlXvwWtHH4mCBa6dRc/QpbX1fp9CQ+SqQBq2jMLaKyX6XicbUwKhtmC3rbY/4gNM1ePgQ3husPAVqmzz4nhywIDAQAB",
+  "minimum_chrome_version": "111",
+  "permissions": [
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:47831/*"
+  ],
+  "action": {
+    "default_title": "Read this page in Page Reader",
+    "default_popup": "send.html",
+    "default_icon": "icon.png"
+  },
+  "icons": {
+    "128": "icon.png"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+R"
+      }
+    }
+  }
+}

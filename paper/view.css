@@ -1,0 +1,23 @@
+:root { color-scheme: light; }
+body { margin: 0; background: #d5dfe1; font: 16px/1.5 system-ui, sans-serif; color: #0c2a33; }
+#msg { max-width: 34em; margin: 18vh auto; padding: 0 24px; text-align: center; font-size: 19px; }
+#bar { position: sticky; top: 0; z-index: 5; display: flex; gap: 14px; justify-content: center; align-items: center; padding: 7px 16px; background: #0d3540; color: #e8f4f3; }
+#bar[hidden], #msg[hidden] { display: none; }
+#bar a { color: #2aeefb; }
+#pages { padding: 14px 0 60px; }
+.page { position: relative; margin: 0 auto 14px; background: #fff; box-shadow: 0 1px 6px rgb(8 38 47 / .3); content-visibility: auto; }
+.page canvas, .page img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.text { position: absolute; inset: 0; overflow: clip; line-height: 1; --min-font-size: 1; }
+.text :is(span, br) { position: absolute; color: transparent; white-space: pre; transform-origin: 0 0; cursor: text; }
+.text > :not(.markedContent), .text .markedContent span:not(.markedContent) { z-index: 1; --font-height: 0; --scale-x: 1; --rotate: 0deg; font-size: calc(var(--total-scale-factor) * var(--font-height)); transform: rotate(var(--rotate)) scaleX(var(--scale-x)); }
+.text .markedContent { display: contents; }
+.fig { position: absolute; pointer-events: none; }
+::selection { background: rgb(42 238 251 / .4); color: transparent; }
+/* the letters are drawn on the page underneath, so highlights are see-through and "faded" is a white veil */
+::highlight(reader-now) { background-color: rgb(42 238 251 / .36) !important; color: transparent !important; }
+::highlight(reader-top) { background-color: rgb(255 170 40 / .4) !important; color: transparent !important; }
+::highlight(reader-key) { background-color: rgb(255 205 110 / .3) !important; color: transparent !important; }
+::highlight(reader-fade) { background-color: rgb(255 255 255 / .62) !important; color: transparent !important; }
+html[data-reader-fade] .page :is(canvas, img) { opacity: 1 !important; }
+/* on a screenshot a veil only makes a mess */
+html[data-kind=screen] ::highlight(reader-fade), html[data-kind=screen]::highlight(reader-fade) { background-color: transparent !important; }
